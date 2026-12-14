@@ -55,7 +55,7 @@ Read [docs/vaultwarden.md](docs/vaultwarden.md) and [docs/rotator.md](docs/rotat
 first. In short:
 
 ```bash
-git clone <this repo> && cd vcf-vaultwarden-rotator
+git clone https://github.com/virtual-bytes/vcf-vaultwarden-rotator.git && cd vcf-vaultwarden-rotator
 
 # 1. Vaultwarden on a Docker host behind your reverse proxy
 cp vaultwarden/.env.example vaultwarden/.env && $EDITOR vaultwarden/.env
