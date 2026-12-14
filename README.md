@@ -1,5 +1,7 @@
 # vcf-vaultwarden-rotator
 
+![Rotated by VCF, kept in Vaultwarden: password rotation before and after](docs/images/banner.png)
+
 Keep VMware Cloud Foundation 9.1 infrastructure passwords in a **private, self-hosted
 Vaultwarden**, and rotate them through the **VCF Operations password-management API**.
 
