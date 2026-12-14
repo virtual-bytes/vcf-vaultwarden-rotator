@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-13)
 
-Fixes from an independent security review (H1, M1, M2):
+First public release on GitHub. Fixes from an independent security review (H1, M1, M2):
 
 - `sync` no longer drops the pending password of an interrupted rotation just because
   SDDC Manager still shows the old one. It calls a rotation `undone` only after the VCF
@@ -19,6 +19,8 @@ Fixes from an independent security review (H1, M1, M2):
   `attachments` and `sends` unconditionally, and they don't exist until the admin
   page has saved settings or a file was attached. They're now copied only if present,
   with a warning if `rsa_key*` is missing.
+- GitHub Actions CI (compile, tests, shellcheck), Dependabot for actions, and private
+  vulnerability reporting in `SECURITY.md`.
 
 ## 0.2.0 (2026-12-13)
 
