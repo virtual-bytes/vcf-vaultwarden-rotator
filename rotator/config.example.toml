@@ -1,0 +1,51 @@
+# /etc/vcf-rotator/config.toml  (root:vcf-rotator 640)
+# Secrets are NOT here: the Bitwarden API key and the service account's master
+# password are in /etc/vcf-rotator/bw.env; the VCF Operations API login is a
+# vault item (ops_credential_item).
+
+[vault]
+server = "https://vault.example.com"
+# Collection holding the VCF items, e.g. "VCF" in your infra organization.
+# `tools/run-as-service.sh ids` lists the ids the service account can see.
+collection_id = "CHANGE-ME"
+# Vault item holding the VCF Operations API login (a LOCAL VCF Ops user; see
+# docs/rotator.md). Optional custom field auth_source for directory logins.
+ops_credential_item = "CHANGE-ME"
+bw_binary = "/usr/local/bin/bw"
+appdata_dir = "/var/lib/vcf-rotator/bw"
+
+[ops]
+host = "vcf-ops.example.com"             # VCF Operations FQDN (must match its certificate)
+ca_bundle = "/etc/vcf-rotator/ca.pem"    # root CA that signed the VCF Ops (and SDDC Manager) certificate
+verify_tls = true
+auth_scheme = "OpsToken"
+# VCF Operations 9.1 password-management API, as served in
+# /suite-api/doc/openapi/v3/public-api.json. Change only if a later release moves them.
+token_path = "/suite-api/api/auth/token/acquire"
+accounts_query_path = "/suite-api/api/fleet-management/password-management/accounts/query"
+password_update_path = "/suite-api/api/fleet-management/password-management/accounts/{key}/password"
+request_status_path = "/suite-api/api/workflows/requests/{id}"
+poll_seconds = 10
+task_timeout_minutes = 30
+
+[rotation]
+default_days = 90
+default_length = 20        # vCenter root allows at most 20
+specials = "@!#$^*"        # exactly what VCF 9.1 accepts (#, @, $, ^, *, !)
+max_per_run = 5            # never rotate the whole estate in one go
+
+[sddc]
+# For `import` (seed the vault) and `sync` (VCF -> vault): SDDC Manager returns the
+# CURRENT passwords of the accounts it manages.
+host = "sddc-manager.example.com"
+# Optional vault item with an SDDC Manager ADMIN login. Leave CHANGE-ME and use
+# `--ask-login` to type the login instead (nothing stored).
+credential_item = "CHANGE-ME"
+# true: every `run` first syncs rotator-managed items from SDDC Manager (needs
+# credential_item). Read docs/design.md (threat model) before turning it on.
+auto_sync = false
+
+[alert]
+# Optional: POSTs JSON {source, event, item, appliance, user, detail}, never a
+# password. An n8n webhook, ntfy topic, etc.
+webhook = ""

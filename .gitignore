@@ -1,0 +1,14 @@
+# Secrets and local config: never commit
+.env
+secrets.env
+bw.env
+*.key
+*vw-backup-key*
+*.tar.age
+config.toml
+!rotator/config.example.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/

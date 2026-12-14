@@ -1,0 +1,69 @@
+# Vaultwarden: private password vault for critical infra accounts.
+# LAN/VPN only. Reached through your reverse proxy (e.g. Nginx Proxy Manager,
+# Traefik, Caddy) on its Docker network; no host port is published. See README.md for the full runbook.
+name: vaultwarden
+
+services:
+  vaultwarden:
+    # Pin a release (https://github.com/dani-garcia/vaultwarden/releases).
+    # Upgrade on purpose, after a backup; never run :latest for this.
+    image: vaultwarden/server:${VW_VERSION:?Set VW_VERSION in .env}
+    container_name: vaultwarden
+    restart: unless-stopped
+    user: "${VW_UID:-1000}:${VW_GID:-1000}"
+    read_only: true
+    # Admin token and SMTP live in secrets.env, read only if it exists.
+    # Unset there = admin page off / no mail. (Empty values are not allowed:
+    # Vaultwarden refuses to start on an empty SMTP_HOST.)
+    env_file:
+      - path: secrets.env
+        required: false
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DOMAIN: "https://${VW_HOSTNAME:?Set VW_HOSTNAME in .env}"
+      ROCKET_PORT: "8080"            # unprivileged port: runs as non-root, no caps
+      TZ: "${TZ:-UTC}"
+
+      # Accounts: closed by default. Open SIGNUPS_ALLOWED only to create the
+      # first account(s), then set it back to false and recreate.
+      SIGNUPS_ALLOWED: "${VW_SIGNUPS_ALLOWED:-false}"
+      INVITATIONS_ALLOWED: "${VW_INVITATIONS_ALLOWED:-false}"
+      ORG_CREATION_USERS: "${VW_ORG_CREATION_USERS:-}"
+      SHOW_PASSWORD_HINT: "false"
+      PASSWORD_HINTS_ALLOWED: "false"
+      EMERGENCY_ACCESS_ALLOWED: "true"
+      SENDS_ALLOWED: "false"         # this vault holds secrets, it does not hand them out
+
+      # Most proxies send X-Real-IP; failed-login logs then show the client, not the proxy.
+      IP_HEADER: "X-Real-IP"
+      LOGIN_RATELIMIT_SECONDS: "60"
+      LOGIN_RATELIMIT_MAX_BURST: "10"
+      ADMIN_RATELIMIT_SECONDS: "300"
+      ADMIN_RATELIMIT_MAX_BURST: "3"
+
+      # Icons would make the server fetch every site in the vault from the
+      # internet, which leaks the list of your infra hostnames.
+      ICON_SERVICE: "internal"
+      DISABLE_ICON_DOWNLOAD: "true"
+
+      LOG_LEVEL: "warn"
+      EXTENDED_LOGGING: "true"
+
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  proxy:
+    external: true
+    name: ${NPM_NETWORK:?Set NPM_NETWORK in .env (the reverse proxy Docker network)}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Encrypted Vaultwarden backup
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/vaultwarden-backup/backup.env
+ExecStart=/usr/local/sbin/vw-backup.sh
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+ProtectHome=read-only
+NoNewPrivileges=yes

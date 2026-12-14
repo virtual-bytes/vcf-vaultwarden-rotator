@@ -1,0 +1,20 @@
+stages: [test]
+
+unit-tests:
+  stage: test
+  image: python:3.12
+  script:
+    - python3 --version && openssl version
+    - python3 -W ignore tests/test_rotator.py
+
+shellcheck:
+  stage: test
+  image: koalaman/shellcheck-alpine:stable
+  script:
+    - find . -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+
+python-compile:
+  stage: test
+  image: python:3.12
+  script:
+    - python3 -m py_compile rotator/vcf_rotator.py vaultwarden/tools/ncpasswords-to-bitwarden.py tests/*.py

@@ -1,0 +1,30 @@
+[Unit]
+Description=Rotate VCF passwords (VCF Operations -> Vaultwarden)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=vcf-rotator
+Group=vcf-rotator
+EnvironmentFile=/etc/vcf-rotator/bw.env
+Environment=VCF_ROTATOR_CONFIG=/etc/vcf-rotator/config.toml
+Environment=HOME=/var/lib/vcf-rotator
+ExecStart=/usr/bin/python3 /opt/vcf-rotator/vcf_rotator.py run
+TimeoutStartSec=3h
+UMask=0077
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/vcf-rotator
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=

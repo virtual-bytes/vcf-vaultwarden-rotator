@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily VCF password rotation check
+
+[Timer]
+# Weekday mornings only, so a failure lands while someone is around.
+OnCalendar=Mon..Fri *-*-* 09:15:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
